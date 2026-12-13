@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><title>Rummy Night</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{--bg:#0f3d2b;--fg:#f4f1e8;--card:#fffdf6;--ink:#1b1b1b;--red:#c62828;--acc:#f5b301;--mut:#9fc4b2;--pan:#16513a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif}
+#app{max-width:520px;margin:auto;padding:12px}
+h1{font-size:22px;margin:4px 0 10px}.pan{background:var(--pan);border-radius:12px;padding:10px;margin:8px 0}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--acc);color:#222;font-weight:600}
+button.g{background:#2d6a50;color:var(--fg)}button:disabled{opacity:.4}
+input{font:inherit;padding:10px;border-radius:10px;border:0;width:60%}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.mut{color:var(--mut);font-size:14px}
+.c{width:46px;height:64px;padding:0;border-radius:8px;background:var(--card);color:var(--ink);font-size:16px;line-height:1.1;border:2px solid transparent}
+.c.r{color:var(--red)}.c.s{transform:translateY(-8px);border-color:var(--acc)}.c.w{outline:2px dashed #3b82f6}
+.grp{border-top:1px solid #2d6a50;padding:8px 0}.ok{color:#7be0a0}.bad{color:#ffb4a8}
+.me{outline:2px solid var(--acc)}
+</style></head><body><div id="app">Loading…</div>
+<script>
+const app=document.getElementById('app');
+const SU=['♠','♥','♦','♣'],RN=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const C=id=>({id,r:id%52%13+1,s:Math.floor(id%52/13)});
+const pts=c=>Math.min(c.r,10);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let peer,conns=[],hostConn=null,isHost=false,stage=0,code='',me,G=null,L=[],groups=[],sel=new Set(),msg='',nm='';
+const hc=(location.hash||'').slice(1).toUpperCase().replace(/[^A-Z0-9]/g,'');
+try{nm=localStorage.getItem('rn')||'';me=localStorage.getItem('rid');if(!me){me=Math.random().toString(36).slice(2,10);localStorage.setItem('rid',me)}}catch(e){}
+if(!me)me=Math.random().toString(36).slice(2,10);
+try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+
+/* ---------- network ---------- */
+function send(m){if(isHost)host(m);else if(hostConn&&hostConn.open)hostConn.send(m)}
+function got(s){G=s.G;L=s.L;sync();render()}
+function host(m){
+  if(m.t=='join'){L=L.filter(p=>p.id!=m.id);L.push({id:m.id,name:m.name,t:Date.now()})}
+  else if(m.t=='leave')L=L.filter(p=>p.id!=m.id);
+  else if(m.t=='set')G=m.g;
+  else if(m.t=='upd'&&G)Object.assign(G,m.o);
+  const s={G,L};conns.forEach(c=>c.open&&c.send(s));got(s);
+}
+function mk(){
+  code=Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
+  peer=new Peer('rummy-'+code);
+  peer.on('open',()=>{isHost=true;stage=1;G=null;L=[];render()});
+  peer.on('connection',c=>{
+    c.on('open',()=>{conns.push(c);c.send({G,L})});
+    c.on('data',m=>host(m));
+    c.on('close',()=>{conns=conns.filter(x=>x!=c)});
+  });
+  peer.on('error',e=>{if(e.type=='unavailable-id'){peer.destroy();mk()}else{msg='Error: '+e.type;render()}});
+}
+function jn(c){
+  code=c;peer=new Peer();
+  peer.on('open',()=>{
+    const cn=peer.connect('rummy-'+c,{reliable:true});
+    cn.on('data',got);
+    cn.on('open',()=>{hostConn=cn;stage=1;msg='';render()});
+    cn.on('close',()=>{msg='Host se connection toot gaya. Page refresh karke dobara judo.';render()});
+  });
+  peer.on('error',e=>{msg=e.type=='peer-unavailable'?'Code galat hai, ya host ne page band kar diya.':'Error: '+e.type;render()});
+}
+
+/* ---------- rules ---------- */
+function seq(cs,w,pure){
+  if(cs.length<3)return false;
+  const nat=cs.filter(c=>!(!pure&&c.r==w));
+  if(!nat.length)return !pure;
+  if(nat.some(c=>c.s!=nat[0].s))return false;
+  for(const hi of [0,1]){
+    const rs=nat.map(c=>hi&&c.r==1?14:c.r);
+    if(new Set(rs).size<rs.length)continue;
+    if(Math.max(...rs)-Math.min(...rs)+1<=cs.length)return true;
+  }
+  return false;
+}
+function setOk(cs,w){
+  if(cs.length<3||cs.length>4)return false;
+  const nat=cs.filter(c=>c.r!=w);
+  if(nat.some(c=>c.r!=nat[0].r))return false;
+  return new Set(nat.map(c=>c.s)).size==nat.length;
+}
+function kind(ids,w){
+  const cs=ids.map(C);
+  if(seq(cs,w,true))return 'pure';
+  if(seq(cs,w,false))return 'seq';
+  if(setOk(cs,w))return 'set';
+  return '';
+}
+function check(gs,w){
+  const ks=gs.map(g=>kind(g,w));
+  if(ks.includes(''))return 'Kuch group sahi nahi hai (✗ wale dekho)';
+  const p=ks.filter(k=>k=='pure').length,s=ks.filter(k=>k=='seq').length;
+  if(!p)return 'Ek pure sequence (bina joker) zaroori hai';
+  if(p+s<2)return 'Kam se kam 2 sequence chahiye';
+  return '';
+}
+function deal(ps){
+  const d=shuf([...Array(52).keys()]),hands={},open=ps.length==4;
+  ps.forEach(p=>hands[p.id]=d.splice(0,11));
+  let wild,ind=-1;
+  if(open){ind=d.pop();wild=C(ind).r%13+1}else wild=C(d[0]).r;
+  const disc=[d.pop()];
+  return{phase:'play',players:ps,deck:d,disc,wild,ind,mode:open?'open':'hide',rs:0,seen:[],turn:0,drawn:false,hands,result:'',log:'Game shuru!'};
+}
+function sync(){
+  if(!G||G.phase!='play'||!G.hands[me])return;
+  const mine=G.hands[me];
+  groups=groups.map(g=>g.filter(i=>mine.includes(i))).filter(g=>g.length);
+  const have=new Set(groups.flat()),add=mine.filter(i=>!have.has(i));
+  if(!groups.length){
+    for(let s=0;s<4;s++){const g=add.filter(i=>C(i).s==s).sort((a,b)=>C(a).r-C(b).r);if(g.length)groups.push(g)}
+  }else if(add.length)groups[groups.length-1].push(...add);
+  sel=new Set([...sel].filter(i=>mine.includes(i)));
+}
+const cardH=(id,w)=>{const c=C(id),red=c.s==1||c.s==2;
+  return `<button class="c ${red?'r':''} ${sel.has(id)?'s':''} ${c.r==w?'w':''}" data-a="t" data-i="${id}">${RN[c.r]}<br>${SU[c.s]}</button>`};
+
+/* ---------- screens ---------- */
+function render(){
+  if(document.activeElement&&document.activeElement.tagName=='INPUT')return;
+  let h='<h1>🃏 Rummy Night</h1>';
+  if(!stage){
+    h+=`<div class="pan"><button data-a="hn" style="width:100%">Naya game banao</button><div class="mut" style="margin-top:6px">Tum host banoge. Game chalte waqt tumhara page khula rehna chahiye.</div></div>
+    <div class="pan"><div class="mut">Dost ka code daalo</div><div class="row"><input id="cd" placeholder="CODE" value="${esc(hc)}" style="width:50%;text-transform:uppercase"><button data-a="hj">Judo</button></div></div>`;
+  }else{
+    h+=`<div class="pan"><div class="mut">Room code</div><b style="font-size:26px;letter-spacing:4px">${esc(code)}</b>
+    <div class="row" style="margin-top:6px"><button class="g" data-a="wa">WhatsApp pe bhejo</button></div></div>`;
+    const inL=L.some(p=>p.id==me);
+    if(!G||G.phase=='lobby'){
+      h+=`<div class="pan"><b>Lobby</b> <span class="mut">(${L.length} player)</span>`;
+      h+=L.map(p=>`<div>${esc(p.name)}${p.id==me?' (tum)':''}</div>`).join('');
+      if(!inL)h+=`<div class="row" style="margin-top:8px">${['Amit','Vivek','Deepak','Bulla','Sohan'].map(n=>`<button class="g" data-a="q" data-n="${n}" ${L.some(p=>p.name==n)?'disabled':''}>${n}</button>`).join('')}<input id="nm" placeholder="Ya apna naam likho" value="${esc(nm)}"><button data-a="j">Join</button></div>`;
+      else h+=`<div class="row" style="margin-top:8px"><button data-a="st" ${L.length<2||L.length>4?'disabled':''}>Game shuru karo</button><button class="g" data-a="lv">Bahar niklo</button></div><div class="mut">2 se 4 players. 4 ho to joker khula, 2-3 ho to joker chhupa.</div>`;
+      h+='</div>';
+    }else if(G.phase=='over'){
+      const r=JSON.parse(G.result);
+      h+=`<div class="pan"><b>${r.d?'Stock khatam! Sabse kam points: '+esc(r.w):'🏆 '+esc(r.w)+' ne jeet liya!'}</b>`;
+      h+=G.players.map(p=>`<div>${esc(p.name)}: ${r.sc[p.id]} points</div>`).join('');
+      h+=`<div class="mut">Baaki players ke points unke saare cards ke hisaab se (max 80).</div><button data-a="ag" style="margin-top:8px">Naya game</button></div>`;
+    }else{
+      const mi=G.players.findIndex(p=>p.id==me),turn=G.players[G.turn],my=turn.id==me,top=G.disc[G.disc.length-1],
+        w=(G.mode=='open'||(G.seen||[]).includes(me))?G.wild:-1;
+      h+=`<div class="pan"><div class="row">`+G.players.map(p=>`<span class="${p.id==turn.id?'me':''}" style="padding:4px 8px;border-radius:8px">${esc(p.name)} · ${G.hands[p.id].length}</span>`).join('')+`</div>
+      <div class="mut" style="margin-top:6px">Joker: <b>${w<0?'? (sequence banao to dikhega)':RN[w]}</b>${G.mode=='open'?' · gaddi '+G.rs+'/3':''} · ${esc(G.log)}</div></div>`;
+      h+=`<div class="pan row"><div>Stock<br><button data-a="ds" ${my&&!G.drawn?'':'disabled'} style="height:64px">${G.deck.length}</button></div>
+      <div>Fenka hua<br>${top!=null?cardH(top,0).replace('data-a="t"','data-a="dd"').replace('<button','<button '+(my&&!G.drawn?'':'disabled')):''}</div>
+      <div class="mut" style="flex:1">${mi<0?'Tum dekh rahe ho':my?(G.drawn?'Ab 1 card chuno aur Fenko, ya Declare karo':'Tera turn: stock ya fenka hua card utha'):esc(turn.name)+' ka turn'}</div></div>`;
+      if(mi>=0){
+        h+='<div class="pan">'+groups.map((g,i)=>{const k=kind(g,w);return `<div class="grp"><div class="row">${g.map(x=>cardH(x,w)).join('')}</div>
+        <div class="row mut"><span class="${k?'ok':'bad'}">${k=='pure'?'✓ pure seq':k=='seq'?'✓ sequence':k=='set'?'✓ set':'✗'}</span><button class="g" data-a="mv" data-g="${i}" ${sel.size?'':'disabled'}>+ yahan daalo</button></div></div>`}).join('')+'</div>';
+        h+=`<div class="row"><button class="g" data-a="ng" ${sel.size?'':'disabled'}>Naya group</button><button data-a="fe" ${my&&G.drawn&&sel.size==1?'':'disabled'}>Fenko</button><button data-a="de" ${my&&G.drawn&&sel.size==1?'':'disabled'}>Declare</button>${w<0&&groups.some(g=>kind(g,-1)=='pure')?'<button data-a="sj">Joker dekho</button>':''}</div>`;
+      }
+    }
+  }
+  if(msg)h+=`<div class="pan bad">${esc(msg)}</div>`;
+  app.innerHTML=h;
+}
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  const a=b.dataset.a,i=+b.dataset.i;msg='';
+  if(a=='hn')return mk();
+  if(a=='hj'){const c=document.getElementById('cd').value.trim().toUpperCase();if(c)jn(c);return}
+  if(a=='wa'){const u=location.href.split('#')[0]+'#'+code;window.open('https://wa.me/?text='+encodeURIComponent('Rummy khelte hain! Link: '+u+' (code: '+code+')'));return}
+  if(a=='j'){const v=document.getElementById('nm').value.trim().slice(0,16);if(!v)return;nm=v;try{localStorage.setItem('rn',v)}catch(x){}
+    return send({t:'join',id:me,name:v})}
+  if(a=='q'){nm=b.dataset.n;try{localStorage.setItem('rn',nm)}catch(x){}return send({t:'join',id:me,name:nm})}
+  if(a=='lv')return send({t:'leave',id:me});
+  if(a=='st'){groups=[];return send({t:'set',g:deal(L.map(p=>({id:p.id,name:p.name})))})}
+  if(a=='ag'){groups=[];return send({t:'set',g:{phase:'lobby'}})}
+  if(a=='sj')return send({t:'upd',o:{seen:[...(G.seen||[]),me]}});
+  if(a=='t'){sel.has(i)?sel.delete(i):sel.add(i);return render()}
+  if(a=='ng'){groups=groups.map(g=>g.filter(x=>!sel.has(x))).filter(g=>g.length);groups.push([...sel]);sel.clear();return render()}
+  if(a=='mv'){const t=+b.dataset.g,s=sel,tg=groups[t];groups=groups.map(g=>g.filter(x=>!s.has(x)));
+    tg.push(...s);groups[t]=tg.filter((x,k,ar)=>ar.indexOf(x)==k).sort((x,y)=>C(x).r-C(y).r);groups=groups.filter(g=>g.length);sel.clear();return render()}
+  if(!G||G.phase!='play'||G.players[G.turn].id!=me)return;
+  if((a=='ds'||a=='dd')&&G.drawn)return;
+  if((a=='fe'||a=='de')&&!G.drawn)return;
+  const hands={...G.hands},mine=[...hands[me]];let deck=[...G.deck],disc=[...G.disc];
+  const nxt=(G.turn+1)%G.players.length,name=G.players[G.turn].name,up=o=>send({t:'upd',o});
+  if(a=='ds'){
+    let rs=G.rs||0,lg=name+' ne stock se uthaya';
+    if(!deck.length){
+      if(G.mode=='open'&&rs<3&&disc.length>1){const t=disc.pop();deck=shuf(disc);disc=[t];rs++;lg='Gaddi dobara phenti ('+rs+'/3)'}
+      else{const sc={};let best=null;G.players.forEach(p=>{sc[p.id]=Math.min(80,G.hands[p.id].reduce((s,x)=>s+pts(C(x)),0));if(!best||sc[p.id]<sc[best.id])best=p});
+        return up({phase:'over',result:JSON.stringify({w:best.name,sc,d:1})})}
+    }
+    mine.push(deck.pop());hands[me]=mine;return up({deck,disc,hands,drawn:true,rs,log:lg})}
+  if(a=='dd'){mine.push(disc.pop());hands[me]=mine;return up({deck,disc,hands,drawn:true,log:name+' ne fenka hua uthaya'})}
+  const c=[...sel][0];
+  if(a=='fe'){hands[me]=mine.filter(x=>x!=c);disc.push(c);sel.clear();
+    return up({hands,disc,drawn:false,turn:nxt,log:name+' ne '+RN[C(c).r]+SU[C(c).s]+' fenka'})}
+  if(a=='de'){
+    const rest=groups.map(g=>g.filter(x=>x!=c)).filter(g=>g.length);
+    const er=check(rest,G.wild);if(er){msg=er;return render()}
+    const sc={};G.players.forEach(p=>sc[p.id]=p.id==me?0:Math.min(80,G.hands[p.id].reduce((s,x)=>s+pts(C(x)),0)));
+    return up({phase:'over',result:JSON.stringify({w:name,sc})})}
+});
+render();
+</script></body></html>
