@@ -79,7 +79,15 @@ body{font-family:system-ui,sans-serif;color:#f4efff;font-weight:550}#app{backgro
 @media(max-height:480px) and (orientation:landscape){.top{padding:4px 8px}.hand{min-height:calc(var(--ch) + 28px);padding:14px 8px 3px}.voicebar{padding:3px}.acts{padding:3px}.opp .av{width:36px;height:36px}.fan{height:22px}.mid{top:43%}.say .sm{font-size:9px}.tile{min-height:140px;padding:10px}.tiles{margin-top:4px}.lobby .slot{padding:5px}.lobby .av{width:36px;height:36px}}
 </style><style>
 .gameword{font-size:11px;letter-spacing:.07em;color:#f2d39b;font-weight:800}#opening{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#49246d,#170b30 55%,#090514);text-align:center;padding:24px;transition:opacity .55s,visibility .55s;color:#f8dfa9}#opening:before{content:'';position:absolute;inset:0;background-image:radial-gradient(1px 1px at 15px 20px,#fff9,transparent),radial-gradient(1px 1px at 67px 53px,#fff6,transparent);background-size:91px 79px;pointer-events:none}#opening.done{opacity:0;visibility:hidden;pointer-events:none}.intro-inner{position:relative;animation:introIn .8s both}.intro-cards{display:flex;justify-content:center;margin:0 auto 30px;gap:5px}.intro-cards span{display:grid;place-items:center;width:clamp(38px,9vw,65px);aspect-ratio:2/3;background:linear-gradient(135deg,#fff9e8,#dfc18b);color:#23142e;border:2px solid #fff0c6;border-radius:8px;font-size:32px;box-shadow:0 8px 25px #0008;animation:cardIntro .75s cubic-bezier(.2,.8,.2,1) both;transform:rotate(var(--r));animation-delay:var(--d)}.intro-cards span:nth-child(even){color:#a62543}.intro-title{font:900 clamp(32px,7vw,76px)/1.03 Georgia,serif;letter-spacing:.035em;text-shadow:0 4px 24px #d6a64b55;margin:0}.intro-sub{letter-spacing:.35em;font-size:10px;margin:20px 0 25px;color:#d5c0e7}.intro-skip{background:transparent;border:1px solid #d8b77c66;color:#f8dfa9;border-radius:30px;padding:10px 22px;cursor:pointer;font:inherit}@keyframes introIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}@keyframes cardIntro{from{opacity:0;transform:translateY(-100px) rotate(-65deg)}to{opacity:1;transform:rotate(var(--r))}}@media(prefers-reduced-motion:reduce){#opening,.intro-inner,.intro-cards span{animation:none;transition:none}}
-</style><style>.reaction-menu{position:fixed;bottom:62px;right:12px;z-index:80;background:#241638;border:1px solid #d9b979;border-radius:18px;padding:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;box-shadow:0 12px 40px #0009}.reaction-menu[hidden]{display:none}.reaction-menu button{font-size:27px;padding:8px;min-width:44px}.reaction-menu .close-reaction{grid-column:1/-1;font-size:12px}.reaction-pop{position:fixed;z-index:100;pointer-events:none;text-align:center;font-size:48px;filter:drop-shadow(0 5px 10px #0008);animation:reactionFly 2.4s both}.reaction-pop small{display:block;font:700 12px system-ui;color:#fff;background:#241638;border-radius:20px;padding:4px 8px}@keyframes reactionFly{0%{opacity:0;transform:translate(-50%,10px) scale(.2) rotate(-20deg)}18%{opacity:1;transform:translate(-50%,-25px) scale(1.25) rotate(8deg)}35%,70%{opacity:1;transform:translate(-50%,-38px) scale(1)}100%{opacity:0;transform:translate(-50%,-100px) scale(.7)}}@media(prefers-reduced-motion:reduce){.reaction-pop{animation:reactionFly 2.4s both;animation-timing-function:steps(1,end)}}</style></head><body><div id="app">Loading…</div>
+</style><style>.reaction-menu{position:fixed;bottom:62px;right:12px;z-index:80;background:#241638;border:1px solid #d9b979;border-radius:18px;padding:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;box-shadow:0 12px 40px #0009}.reaction-menu[hidden]{display:none}.reaction-menu button{font-size:27px;padding:8px;min-width:44px}.reaction-menu .close-reaction{grid-column:1/-1;font-size:12px}.reaction-pop{position:fixed;z-index:100;pointer-events:none;text-align:center;font-size:48px;filter:drop-shadow(0 5px 10px #0008);animation:reactionFly 2.4s both}.reaction-pop small{display:block;font:700 12px system-ui;color:#fff;background:#241638;border-radius:20px;padding:4px 8px}@keyframes reactionFly{0%{opacity:0;transform:translate(-50%,10px) scale(.2) rotate(-20deg)}18%{opacity:1;transform:translate(-50%,-25px) scale(1.25) rotate(8deg)}35%,70%{opacity:1;transform:translate(-50%,-38px) scale(1)}100%{opacity:0;transform:translate(-50%,-100px) scale(.7)}}@media(prefers-reduced-motion:reduce){.reaction-pop{animation:reactionFly 2.4s both;animation-timing-function:steps(1,end)}}</style><style>
+/* Mobile-first layout: separate opponent positioning from header styling */
+#app{background:radial-gradient(ellipse at 50% 45%,#7933bd88,transparent 55%),radial-gradient(ellipse at 25% 70%,#37238c,transparent 60%),#10091f}
+.opp.top{position:absolute;display:block;flex-wrap:nowrap;padding:0;background:none;border:0;z-index:2}.opp .nm{white-space:nowrap}.opp .fan{pointer-events:none}.pc{background:#fff;border-radius:5px;color:#17151b}.pc.r{color:#c51e36}.pc .k{font-family:Georgia,serif;font-size:calc(var(--cw)*.34);left:3px;top:3px;z-index:1}.pc .m{font-size:calc(var(--cw)*.72);right:43%;bottom:42%}.pc .court{position:absolute;inset:22% 8% 8% 31%;width:61%;height:70%}.pc .corner2{position:absolute;bottom:3px;right:3px;transform:rotate(180deg);font:700 calc(var(--cw)*.23)/1 Georgia}.hand .cs .pc+.pc{margin-left:calc(var(--cw)*-.32)}
+@media(orientation:landscape) and (max-height:600px){
+:root{--cw:clamp(35px,min(8vw,19vh),82px);--ch:calc(var(--cw)*1.43)}body{font-size:12px}#app>.top{flex:0 0 auto;padding:3px 8px;gap:4px;flex-wrap:nowrap;min-height:32px} .top>div{gap:4px}.pill,.btn.s{font-size:10px;padding:4px 8px}.gameword{font-size:9px;letter-spacing:0}.scr{gap:5px;padding:6px;min-height:0}.brand{font-size:clamp(18px,4vw,34px);letter-spacing:2px}.subbrand{font-size:9px;letter-spacing:2px}.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(94%,900px);gap:8px;margin:5px 0}.tile{width:auto;min-width:0;min-height:0;padding:10px 5px;gap:5px;border-radius:12px}.tile .ic{font-size:26px}.tile h2{font-size:15px;margin:0}.tile .sm{font-size:10px;margin:0}.tile .btn{padding:6px 9px;font-size:11px}.tile input{width:90%;padding:6px}.tile br{display:none}.lobby{gap:4px;justify-content:safe center}.lobbyhead h1{font-size:19px;margin:2px}.lobbyhead small,.lobbyhead p{font-size:9px}.lobby .slots{width:min(92%,700px);gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}.lobby .slot{padding:4px;border-radius:10px}.lobby .slot small,.lobby .ready,.lobbycount{font-size:9px}.lobby .av{width:28px;height:28px;font-size:15px;margin:3px auto}.lobby .sn{font-size:11px;min-height:0;margin:2px}.lobby .join,.lobby .share{padding:5px;gap:4px}.lobby input{padding:4px}.lobby .profilelabel{font-size:9px}.lobby .chips{gap:4px}.tbl{min-height:112px}.tbl:before{inset:5% 15% 8%}.opp.top{top:2px}.opp.left,.opp.right{top:30%;}.opp.left{left:2%}.opp.right{right:2%}.opp .av{width:28px;height:28px;font-size:13px}.opp .fan{height:12px;width:48px;margin-bottom:-4px}.fan i{width:13px;height:19px;margin-left:-6px;border-width:1px}.opp .nm{font-size:9px;padding:2px 5px;margin-top:2px}.mid{--cw:clamp(25px,8vh,46px);--ch:calc(var(--cw)*1.35);top:55%;gap:10px}.lb{font-size:9px;margin-top:1px}.say{bottom:0;width:60%;pointer-events:none}.say .sm{display:none}.turnbanner{font-size:10px;padding:2px 9px}.hand{flex:0 0 auto;min-height:0;padding:12px 5px 3px;border-radius:10px;justify-content:safe center}.g{margin-right:5px}.gl{margin-bottom:2px;font-size:9px}.gl span{padding:0 4px}.hand .cs .pc+.pc{margin-left:calc(var(--cw)*-.48)}.acts,.voicebar{flex:0 0 auto;gap:4px;padding:2px 5px;flex-wrap:nowrap}.acts .btn,.voicebar .btn{font-size:10px;padding:4px 7px}.res{padding:10px}.res h2{font-size:18px}.rr{padding:3px;margin:3px}.reaction-menu{bottom:35px;max-height:85vh;overflow:auto}.hint{display:none}
+}
+@media(orientation:portrait){.scr{justify-content:safe flex-start}.tiles{margin-top:5px;gap:8px}.tile{min-height:110px;padding:10px;gap:4px}.brand{text-align:center;letter-spacing:2px}.lobby .slots{grid-template-columns:repeat(2,minmax(0,1fr))}.opp.top{top:4px}.mid{top:48%}.hand{min-height:0}.acts{gap:4px}.voicebar{flex-wrap:wrap}}
+</style></head><body><div id="app">Loading…</div>
 <script>
 const app=document.getElementById('app');
 const SU=['♠','♥','♦','♣'],RN=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -124,6 +132,7 @@ function got(s){if(s.reaction){showReaction(s.reaction);return;}if(!stage)return
 function host(m){if(m.t==='reaction'){if(!L.some(p=>p.id===m.id)||!reactions.includes(m.emoji)||Date.now()-(reactionTimes.get(m.id)||0)<900)return;reactionTimes.set(m.id,Date.now());const event={reaction:{id:m.id,emoji:m.emoji}};conns.forEach(c=>c.open&&c.send(event));got(event);return;}
   if(m.t=='join'){L=L.filter(p=>p.id!=m.id);L.push({id:m.id,name:m.name,voice:m.voice,t:Date.now()})}
   else if(m.t=='leave'){L=L.filter(p=>p.id!=m.id);if(G?.phase==='play')G={phase:'lobby'};}
+  else if(m.t==='reveal'&&G?.phase==='over'&&G.players.some(p=>p.id===m.id)){const r=JSON.parse(G.result);const hand=G.hands[m.id];const gs=m.groups;const valid=Array.isArray(gs)&&gs.every(Array.isArray)&&gs.flat().length===hand.length&&new Set(gs.flat()).size===hand.length&&gs.flat().every(x=>hand.includes(x));G.shown={...G.shown,[m.id]:r.wid===m.id&&r.show?r.show:valid?gs:[hand]};}
   else if(m.t=='set')G=m.g;
   else if(m.t=='upd'&&G){if(G.phase==='play'&&m.o.phase==='over'){const r=JSON.parse(m.o.result);const p=G.players.find(p=>p.name===r.w);if(p)wins[p.id]=(wins[p.id]||0)+1;matches++;}Object.assign(G,m.o);}
   const s={G,L,wins,matches};conns.forEach(c=>c.open&&c.send(s));got(s);
@@ -131,11 +140,11 @@ function host(m){if(m.t==='reaction'){if(!L.some(p=>p.id===m.id)||!reactions.inc
 let solo=false, botTimer, wins={}, matches=0;
 function soloStart(n){wins={};matches=0;clearTimeout(botTimer);solo=true;isHost=true;stage=1;code='';groups=[];sel.clear();lastPhase='';L=[{id:me,name:nm||'You'},...Array.from({length:n},(_,i)=>({id:'bot-'+i,name:'Computer '+(i+1)}))];G=deal(L);got({G,L});}
 function scheduleBot(){clearTimeout(botTimer);if(solo&&G?.phase==='play'&&G.players[G.turn].id!==me)botTimer=setTimeout(botTurn,950);}
-function partition(ids,w){const n=ids.length,full=(1<<n)-1,valid=[];for(let m=1;m<=full;m++){const a=ids.filter((_,i)=>m&(1<<i));if(a.length<3)continue;const k=kind(a,w);if(k)valid.push({m,k});}const memo=new Map();function go(m,p,q){if(!m)return p&&q>=2;const key=[m,p,q].join(',');if(memo.has(key))return memo.get(key);const bit=m&-m;for(const v of valid)if((v.m&bit)&&(v.m&m)===v.m&&go(m^v.m,p||v.k==='pure',Math.min(2,q+(v.k!=='set')))){memo.set(key,true);return true;}memo.set(key,false);return false;}return go(full,false,0);}
+function partition(ids,w){if(ids.length!==10||new Set(ids).size!==10)return null;const full=1023,valid=[];for(let m=1;m<=full;m++){const a=ids.filter((_,i)=>m&(1<<i));if(a.length!==3&&a.length!==4)continue;const k=kind(a,w);if(k)valid.push({m,k,a});}function go(m,p,gs){if(!m)return p===1&&gs.length===3?gs:null;if(gs.length>=3)return null;const bit=m&-m;for(const v of valid)if((v.m&bit)&&(v.m&m)===v.m&&p+(v.k==='pure'?1:0)<=1){const r=go(m^v.m,p+(v.k==='pure'?1:0),[...gs,v.a]);if(r)return r;}return null;}return go(full,0,[]);}
 function botTurn(){if(!solo||G?.phase!=='play')return;const p=G.players[G.turn],id=p.id;if(id===me)return;let deck=[...G.deck],disc=[...G.disc],mine=[...G.hands[id]],rs=G.rs||0;const w=G.mode==='open'||G.seen.includes(id)?G.wild:-1;function value(x,arr){const c=C(x);return (c.r===w?30:0)+arr.filter(y=>y!==x).reduce((v,y)=>{const d=C(y);return v+(d.r===c.r?4:0)+(d.s===c.s&&Math.abs(d.r-c.r)===1?5:d.s===c.s&&Math.abs(d.r-c.r)===2?2:0)},0)-pts(c)*.15;}
 if(!G.drawn){let take=disc.length&&value(disc.at(-1),mine)>5;if(!take&&!deck.length){if(G.mode==='open'&&rs<3&&disc.length>1){const t=disc.pop();deck=shuf(disc);disc=[t];rs++;}else{const sc={};G.players.forEach(p=>sc[p.id]=Math.min(80,G.hands[p.id].reduce((a,x)=>a+pts(C(x)),0)));const best=[...G.players].sort((a,b)=>sc[a.id]-sc[b.id])[0];return host({t:'upd',o:{phase:'over',result:JSON.stringify({w:best.name,sc,d:1})}});}}mine.push(take?disc.pop():deck.pop());return host({t:'upd',o:{deck,disc,rs,hands:{...G.hands,[id]:mine},drawn:true,log:p.name+' drew a card'}});}
 let seen=[...G.seen];if(w<0){outer:for(let a=0;a<mine.length;a++)for(let b=a+1;b<mine.length;b++)for(let c=b+1;c<mine.length;c++)if(kind([mine[a],mine[b],mine[c]],-1)==='pure'){seen.push(id);break outer;}}const known=G.mode==='open'||seen.includes(id)?G.wild:-1;
-for(const x of mine){const rest=mine.filter(y=>y!==x);if(partition(rest,known)&&partition(rest,G.wild)){const sc={};G.players.forEach(p=>sc[p.id]=p.id===id?0:Math.min(80,G.hands[p.id].reduce((a,y)=>a+pts(C(y)),0)));return host({t:'upd',o:{phase:'over',result:JSON.stringify({w:p.name,sc})}});}}
+for(const x of mine){const rest=mine.filter(y=>y!==x);const show=partition(rest,known);if(show){const sc={};G.players.forEach(p=>sc[p.id]=p.id===id?0:Math.min(80,G.hands[p.id].reduce((a,y)=>a+pts(C(y)),0)));return host({t:'upd',o:{phase:'over',hands:{...G.hands,[id]:rest},disc:[...disc,x],drawn:false,seen,shown:{},result:JSON.stringify({w:p.name,sc,show,wid:id})}});}}
 const x=[...mine].sort((a,b)=>value(a,mine)-value(b,mine))[0];disc.push(x);host({t:'upd',o:{disc,seen,hands:{...G.hands,[id]:mine.filter(y=>y!==x)},drawn:false,turn:(G.turn+1)%G.players.length,log:p.name+' discarded '+RN[C(x).r]+SU[C(x).s]}});}
 function mk(){
   if(typeof Peer==='undefined'){msg="Online service unavailable. Try again or play solo.";return render()}
@@ -179,27 +188,25 @@ function seq(cs,w,pure){
 function setOk(cs,w){
   if(cs.length<3||cs.length>4)return false;
   const nat=cs.filter(c=>c.r!=w);
-  if(nat.some(c=>c.r!=nat[0].r))return false;
+  if(!nat.length||nat.some(c=>c.r!=nat[0].r))return false;
   return new Set(nat.map(c=>c.s)).size==nat.length;
 }
 function kind(ids,w){
   const cs=ids.map(C);
-  if(seq(cs,w,true))return 'pure';
-  if(seq(cs,w,false))return 'seq';
+  if(new Set(ids).size!==ids.length)return '';
+  if(cs.length===3&&seq(cs,w,true))return 'pure';
   if(setOk(cs,w))return 'set';
   return '';
 }
 function check(gs,w){
+  if(gs.map(g=>g.length).sort().join(',')!=='3,3,4'||new Set(gs.flat()).size!==10)return '3 + 3 + 4 cards ke groups chahiye';
   const ks=gs.map(g=>kind(g,w));
-  if(ks.includes(''))return 'Kuch group sahi nahi hai (✗ wale dekho)';
-  const p=ks.filter(k=>k=='pure').length,s=ks.filter(k=>k=='seq').length;
-  if(!p)return 'Ek pure sequence (bina joker) zaroori hai';
-  if(p+s<2)return 'Kam se kam 2 sequence chahiye';
+  if(ks.filter(k=>k==='pure').length!==1||ks.filter(k=>k==='set').length!==2)return 'Ek 3-card pure sequence, ek 3-card set aur ek 4-card set chahiye';
   return '';
 }
 function deal(ps){
   const d=shuf([...Array(52).keys()]),hands={},open=ps.length==4;
-  ps.forEach(p=>hands[p.id]=d.splice(0,11));
+  ps.forEach(p=>hands[p.id]=d.splice(0,10));
   let wild,ind=-1;
   if(open){ind=d.pop();wild=C(ind).r%13+1}else wild=C(d[0]).r;
   const disc=[d.pop()];
@@ -218,8 +225,9 @@ function sync(){
 const col=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%360;return 'hsl('+h+' 55% 45%)'};
 const av=(p,cls)=>`<div class="av ${cls||''}" style="background:${col(p.id)}">${esc((p.name||'?')[0].toUpperCase())}</div>`;
 const cardH=(id,w,x,dis)=>{const c=C(id),red=c.s==1||c.s==2;
-  return `<button class="pc ${red?'r':''} ${sel.has(id)&&!x?'s':''} ${c.r==w?'w':''}" data-a="${x||'t'}" data-i="${id}" ${dis?'disabled':''}><b class="k">${RN[c.r]}<br>${SU[c.s]}</b><b class="m">${SU[c.s]}</b></button>`};
+  return `<button class="pc ${red?'r':''} ${sel.has(id)&&!x?'s':''} ${c.r==w?'w':''}" data-a="${x||'t'}" data-i="${id}" ${dis?'disabled':''}><b class="k">${RN[c.r]}<br>${SU[c.s]}</b>${c.r>=11?`<svg class="court" viewBox="0 0 48 68" aria-hidden="true"><rect x="1" y="1" width="46" height="66" rx="2" fill="#f8e7b4" stroke="#242033"/><path d="M4 64V40L15 29H33L44 40V64Z" fill="#a92738" stroke="#242033"/><path d="M6 60L24 36L42 60M8 44L40 44M8 54L40 54" stroke="#e6b33f" stroke-width="4"/><path d="M13 29V13H35V29L24 37Z" fill="#f5cba0" stroke="#242033"/><path d="M11 14L8 5L18 9L24 3L30 9L40 5L37 14Z" fill="#e9b73e" stroke="#242033"/><path d="M17 21H21M27 21H31M20 29Q24 31 28 29" stroke="#242033" fill="none"/><text x="24" y="57" text-anchor="middle" font-size="15" fill="#fff">${SU[c.s]}</text></svg>`:`<b class="m">${SU[c.s]}</b>`}<b class="corner2">${RN[c.r]}${SU[c.s]}</b></button>`};
 
+function mineReady(){return G?.hands?.[me]?.length===10&&!check(groups,G.mode==='open'||G.seen.includes(me)?G.wild:-1)}
 function render(){
   if(document.activeElement&&document.activeElement.tagName=='INPUT'&&!msg)return;
   let h='<div class="stars"></div>';
@@ -231,7 +239,7 @@ function render(){
     <div class="wood tile"><div class="ic">🔑</div><h2>Join Room</h2><input id="cd" placeholder="Enter PIN" value="${esc(hc)}"><br><button class="btn" data-a="hj" style="margin-top:10px">JOIN</button></div></div></div>`;
   }else if(stage===2){h+=`<div class="scr"><h2>Connecting…</h2><button class="btn" data-a="home">Cancel / Home</button></div>`;
   }else if(!G||G.phase=='lobby'){
-    h+=`<div class="top"><div><span class="pill">11 Cards</span><span class="pill">Private Mode</span></div><div>${share}</div></div><div class="scr lobby"><div class="lobbyhead"><small>PAANCH CHUTIYE RUMMY · PREMIUM GALAXY</small><h1>Gather your friends</h1><p>Choose your profile to join the table</p></div><div class="slots">`
+    h+=`<div class="top"><div><span class="pill">10 Cards</span><span class="pill">Private Mode</span></div><div>${share}</div></div><div class="scr lobby"><div class="lobbyhead"><small>PAANCH CHUTIYE RUMMY · PREMIUM GALAXY</small><h1>Gather your friends</h1><p>Choose your profile to join the table</p></div><div class="slots">`
     +[0,1,2,3].map(i=>{const p=L[i];return `<div class="slot ${p?'filled':''}"><small>PLAYER 0${i+1}</small>${p?av(p):'<div class="av e">+</div>'}<div class="sn">${p?esc(p.name)+(p.id==me?' (Tum)':''):'Empty slot'}</div><div class="ready">${p?'● READY':'Waiting for player'}</div></div>`}).join('')+'</div><div class="lobbycount">'+L.length+' / 4 Players joined</div>';
     if(!inL)h+=`<div class="join"><small class="profilelabel">SELECT YOUR PROFILE</small><div class="chips">${['Amit','Vivek','Deepak','Bulla','Sohan'].map(n=>`<button class="btn s" data-a="q" data-n="${n}" ${L.some(p=>p.name==n)?'disabled':''}>${n}</button>`).join('')}</div><div><input id="nm" placeholder="Ya apna naam" value="${esc(nm)}"> <button class="btn s o" data-a="j">JOIN ROOM</button></div></div>`;
     else h+=`<div class="wood share"><button class="btn s o" data-a="wa">Share game link</button><span>PIN : <b>${esc(code)}</b></span><button class="btn s" data-a="cp">Copy</button></div>
@@ -242,7 +250,7 @@ function render(){
     const r=JSON.parse(G.result);
     h+=`<div class="scr"><div class="wood res"><div class="gameword">Paanch Chutiye Rummy</div><h2>${r.d?'Stock khatam!':'🏆 '+esc(r.w)+' ne jeet liya!'}</h2>${r.d?'<div class="sm">Sabse kam points: '+esc(r.w)+'</div>':''}`
     +G.players.map(p=>`<div class="rr">${av(p)}<span>${esc(p.name)}</span><b>${r.sc[p.id]} pts · ${wins[p.id]||0} wins</b></div>`).join('')
-    +(r.show?`<div class="chips">${r.show.map(g=>`<div class="cs">${g.map(id=>cardH(id,0,'result',true)).join('')}</div>`).join('')}</div>`:'')+`<div class="sm">Matches completed: ${matches} · Same room, same PIN</div><button class="btn" data-a="ag" ${isHost?'':'disabled'}>NEXT MATCH</button><button class="btn s o" data-a="home">Home</button></div></div>`;
+    +G.players.filter(p=>G.shown?.[p.id]||(solo&&p.id!==me)).map(p=>`<div class="sm">${esc(p.name)} · Cards</div><div class="chips">${(G.shown?.[p.id]||(r.wid===p.id&&r.show?r.show:partition(G.hands[p.id],G.wild)||[G.hands[p.id]])).map(g=>`<div class="cs">${g.map(id=>cardH(id,0,'result',true)).join('')}</div>`).join('')}</div>`).join('')+`<button class="btn s" data-a="reveal" ${!G.hands[me]||G.shown?.[me]?'disabled':''}>Show My Cards</button>`+`<div class="sm">Matches completed: ${matches} · Same room, same PIN</div><button class="btn" data-a="ag" ${isHost?'':'disabled'}>NEXT MATCH</button><button class="btn s o" data-a="home">Home</button></div></div>`;
   }else{
     const ps=G.players,mi=ps.findIndex(p=>p.id==me),turn=ps[G.turn],my=turn.id==me,top=G.disc[G.disc.length-1],
       w=(G.mode=='open'||(G.seen||[]).includes(me))?G.wild:-1;
@@ -260,7 +268,7 @@ function render(){
     if(mi>=0){
       h+=`<div class="hint">Behtar dikhne ke liye phone ko aadha ghumao</div><div class="hand">`+groups.map((g,i)=>{const k=kind(g,w);
         return `<div class="g"><div class="gl"><span class="${k?'ok':'bad'}">${k=='pure'?'✓ pure':k=='seq'?'✓ seq':k=='set'?'✓ set':'✗'}</span></div><div class="cs">${g.map(x=>cardH(x,w)).join('')}</div></div>`}).join('')+`</div>
-      <div class="acts"><span class="pill ${my?'glow':''}" data-reaction-player="${esc(me)}">${esc(ps[mi].name)} · ${wins[me]||0} wins</span><button class="btn s" data-a="ng" ${sel.size?'':'disabled'}>Naya group</button><button hidden data-a="fe" ${my&&G.drawn&&sel.size==1?'':'disabled'}>Discard</button><button class="btn s" data-a="de" ${my&&G.drawn&&sel.size==1?'':'disabled'}>Show Cards</button>${w<0&&groups.some(g=>kind(g,-1)=='pure')?'<button class="btn s o" data-a="sj">Show Pure Sequence</button>':''}</div>`;
+      <div class="acts"><span class="pill ${my?'glow':''}" data-reaction-player="${esc(me)}">${esc(ps[mi].name)} · ${wins[me]||0} wins</span><button class="btn s" data-a="ng" ${sel.size?'':'disabled'}>Naya group</button><button hidden data-a="fe" ${my&&G.drawn&&sel.size==1?'':'disabled'}>Discard</button><button class="btn s" data-a="de" ${(my&&G.drawn&&sel.size==1)||mineReady()?'':'disabled'}>Declare Win</button>${w<0&&groups.some(g=>kind(g,-1)=='pure')?'<button class="btn s o" data-a="sj">Show Pure Sequence</button>':''}</div>`;
     }
   }
   if(stage&&!solo&&inL)h+=`<div class="voicebar">${voiceUI()}${reactionUI()}</div>`;
@@ -288,15 +296,16 @@ app.addEventListener('click',e=>{
   if(a=='lv'){stopVoice();return send({t:'leave',id:me})}
   if(a=='st'){if(!isHost||L.length<2||L.length>4)return;groups=[];return send({t:'set',g:deal(L.map(p=>({id:p.id,name:p.name})))})}
   if(a=='ag'){if(!isHost)return;groups=[];sel.clear();return send({t:'set',g:deal(L)})}
+  if(a==='reveal'&&G?.phase==='over')return send({t:'reveal',id:me,groups});
   if(a=='sj'&&!groups.some(g=>kind(g,-1)==='pure'))return;
   if(a=='sj')return send({t:'upd',o:{seen:[...(G.seen||[]),me]}});
   if(a=='t'){sel.has(i)?sel.delete(i):sel.add(i);return render()}
   if(a=='ng'){groups=groups.map(g=>g.filter(x=>!sel.has(x))).filter(g=>g.length);groups.push([...sel]);sel.clear();return render()}
   if(a=='mv'){const t=+b.dataset.g,s=sel,tg=groups[t];groups=groups.map(g=>g.filter(x=>!s.has(x)));
     tg.push(...s);groups[t]=tg.filter((x,k,ar)=>ar.indexOf(x)==k).sort((x,y)=>C(x).r-C(y).r);groups=groups.filter(g=>g.length);sel.clear();return render()}
-  if(!G||G.phase!='play'||G.players[G.turn].id!=me)return;
+  if(!G||G.phase!='play'||(G.players[G.turn].id!=me&&!(a==='de'&&mineReady())))return;
   if((a=='ds'||a=='dd')&&G.drawn)return;
-  if((a=='fe'||a=='de')&&!G.drawn)return;
+  if(a=='fe'&&!G.drawn)return;
   const hands={...G.hands},mine=[...hands[me]];let deck=[...G.deck],disc=[...G.disc];
   const nxt=(G.turn+1)%G.players.length,name=G.players[G.turn].name,up=o=>send({t:'upd',o});
   if(a=='ds'){
@@ -309,13 +318,13 @@ app.addEventListener('click',e=>{
     mine.push(deck.pop());hands[me]=mine;return up({deck,disc,hands,drawn:true,rs,log:lg})}
   if(a=='dd'){if(!disc.length)return;mine.push(disc.pop());hands[me]=mine;return up({deck,disc,hands,drawn:true,log:name+' ne fenka hua uthaya'})}
   const c=[...sel][0];
-  if(a=='fe'){hands[me]=mine.filter(x=>x!=c);disc.push(c);sel.clear();
+  if(a=='fe'){const rest=groups.map(g=>g.filter(x=>x!==c)).filter(g=>g.length);if(!check(rest,G.mode==='open'||G.seen.includes(me)?G.wild:-1))return app.querySelector('[data-a=de]').click();hands[me]=mine.filter(x=>x!=c);disc.push(c);sel.clear();
     return up({hands,disc,drawn:false,turn:nxt,log:name+' ne '+RN[C(c).r]+SU[C(c).s]+' fenka'})}
   if(a=='de'){
-    const rest=groups.map(g=>g.filter(x=>x!=c)).filter(g=>g.length);
+    const extra=mine.length===11; if(extra&&(sel.size!==1||!mine.includes(c)))return; const rest=groups.map(g=>g.filter(x=>!extra||x!=c)).filter(g=>g.length);
     const er=check(rest,G.mode==='open'||G.seen.includes(me)?G.wild:-1);if(er){msg=er;return render()}
     const sc={};G.players.forEach(p=>sc[p.id]=p.id==me?0:Math.min(80,G.hands[p.id].reduce((s,x)=>s+pts(C(x)),0)));
-    return up({phase:'over',result:JSON.stringify({w:name,sc,show:rest})})}
+    hands[me]=rest.flat();if(extra)disc.push(c);sel.clear();return up({phase:'over',hands,disc,drawn:false,shown:{},result:JSON.stringify({w:G.players.find(p=>p.id===me).name,wid:me,sc,show:rest})})}
 });
 let drag=null, suppress=false;
 app.addEventListener('click',e=>{if(suppress){e.stopImmediatePropagation();e.preventDefault();}},true);
